@@ -1,10 +1,25 @@
-# Python-generated files
+# Python / uv
+.venv/
 __pycache__/
-*.py[oc]
-build/
-dist/
-wheels/
-*.egg-info
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
-# Virtual environments
-.venv
+# Experiment outputs (tracked by MLflow, not git)
+mlruns/
+mlflow.db
+runs/
+tensorboard/
+checkpoints/
+artifacts/
+*.zip
+*.mp4
+
+# OS / editor
+.DS_Store
+.vscode/
+
+# Local/internal working files (not published)
+docs/
+scripts/

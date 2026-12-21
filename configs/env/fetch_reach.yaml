@@ -1,0 +1,3 @@
+env_id: FetchReach-v4
+max_episode_steps: 50
+render_mode: null
