@@ -1,0 +1,25 @@
+run_name: sac_dense_seed0
+seed: 0
+total_timesteps: 20000
+device: cpu
+
+env:
+  env_id: FetchReachDense-v4
+  max_episode_steps: 50
+
+sac:
+  learning_rate: 0.0003
+  buffer_size: 1000000
+  batch_size: 256
+  gamma: 0.99
+  tau: 0.005
+  learning_starts: 100
+
+evaluation:
+  episodes: 100
+
+tracking:
+  experiment: fetch_reach_sac
+  tracking_uri: sqlite:///mlflow.db
+  tensorboard_dir: runs/tensorboard
+  model_dir: models
