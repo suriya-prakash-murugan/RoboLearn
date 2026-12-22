@@ -20,6 +20,16 @@ class SACConfig(StrictModel):
     learning_starts: int = Field(default=100, ge=0)     # steps of pure exploration before learning
 
 
+class PPOConfig(StrictModel):
+    learning_rate: float = Field(default=3e-4, gt=0, lt=1)
+    n_steps: int = Field(default=2048, gt=0)          # steps collected PER ENV before each update
+    batch_size: int = Field(default=64, gt=0)          # mini-batch size during the update
+    n_epochs: int = Field(default=10, gt=0)            # how many times each batch is studied
+    gamma: float = Field(default=0.99, gt=0, le=1)
+    gae_lambda: float = Field(default=0.95, gt=0, le=1)  # how the advantage is estimated
+    clip_range: float = Field(default=0.2, gt=0, lt=1)   # max policy change per update (~20%)
+    ent_coef: float = Field(default=0.0, ge=0)            # fixed exploration bonus (SAC tunes its own)
+
 class EvalConfig(StrictModel):
     episodes: int = Field(default=100, gt=0)
 
@@ -33,10 +43,13 @@ class TrackingConfig(StrictModel):
 
 class TrainConfig(StrictModel):
     run_name: str = Field(min_length=1)
+    algo: Literal["sac", "ppo"] = "sac"
     seed: int = Field(ge=0)
     total_timesteps: int = Field(gt=0)
+    n_envs: int = Field(default=1, ge=1, le=32)        # parallel simulators
     device: Literal["cpu", "cuda", "auto"] = "cpu"
     env: EnvConfig
     sac: SACConfig = Field(default_factory=SACConfig)
+    ppo: PPOConfig = Field(default_factory=PPOConfig)
     evaluation: EvalConfig = Field(default_factory=EvalConfig)
     tracking: TrackingConfig = Field(default_factory=TrackingConfig)

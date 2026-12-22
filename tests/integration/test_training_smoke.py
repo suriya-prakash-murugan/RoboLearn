@@ -1,0 +1,59 @@
+"""Smoke test: the full pipeline (train -> save -> evaluate -> MLflow) runs end to end."""
+from pathlib import Path
+
+import mlflow
+import pytest
+
+from robolearn.envs.factory import EnvConfig
+from robolearn.training.config import EvalConfig, SACConfig, PPOConfig, TrackingConfig, TrainConfig
+from robolearn.training.pipeline import train
+
+
+def test_tiny_training_run_completes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)                 # any stray files (e.g. ./mlruns) land in a temp folder
+    db = tmp_path / "mlflow.db"
+    config = TrainConfig(
+        run_name="smoke",
+        seed=0,
+        total_timesteps=300,                    # tiny: only checks that it RUNS, not that it learns
+        env=EnvConfig(env_id="FetchReachDense-v4"),
+        sac=SACConfig(buffer_size=1_000, batch_size=32, learning_starts=50),
+        evaluation=EvalConfig(episodes=2),
+        tracking=TrackingConfig(
+            experiment="smoke_test",
+            tracking_uri=f"sqlite:///{db}",
+            tensorboard_dir=str(tmp_path / "tb"),
+            model_dir=str(tmp_path / "models"),
+        ),
+    )
+
+    result = train(config)
+
+    assert result.model_path.is_file()
+    assert 0.0 <= result.evaluation.success_rate <= 1.0
+    run = mlflow.MlflowClient(tracking_uri=f"sqlite:///{db}").get_run(result.run_id)
+    assert "eval_success_rate" in run.data.metrics
+    assert run.data.params["seed"] == "0"
+    assert "git_commit" in run.data.tags
+
+def test_tiny_ppo_run_completes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    db = tmp_path / "mlflow.db"
+    config = TrainConfig(
+        run_name="smoke",
+        algo="ppo",
+        seed=0,
+        total_timesteps=256,
+        n_envs=2,                                          # exercises the parallel-env path
+        env=EnvConfig(env_id="FetchReachDense-v4"),
+        ppo=PPOConfig(n_steps=64, batch_size=32, n_epochs=2),
+        evaluation=EvalConfig(episodes=2),
+        tracking=TrackingConfig(experiment="smoke_test", tracking_uri=f"sqlite:///{db}",
+                                tensorboard_dir=str(tmp_path / "tb"),
+                                model_dir=str(tmp_path / "models")),
+    )
+    result = train(config)
+    assert result.model_path.is_file()
+    run = mlflow.MlflowClient(tracking_uri=f"sqlite:///{db}").get_run(result.run_id)
+    assert run.data.params["algo"] == "ppo"
+    assert "sac.batch_size" not in run.data.params       # only the chosen algo's settings logged

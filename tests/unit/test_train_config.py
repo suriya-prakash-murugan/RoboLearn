@@ -55,3 +55,17 @@ def test_missing_required_field_is_rejected() -> None:
 def test_missing_file_gives_clear_error() -> None:
     with pytest.raises(FileNotFoundError):
         load_config(ROOT / "configs" / "does_not_exist.yaml", TrainConfig)
+
+
+def test_ppo_config_loads() -> None:
+    cfg = load_config(ROOT / "configs" / "train" / "ppo_dense.yaml", TrainConfig)
+    assert cfg.algo == "ppo"
+    assert cfg.n_envs == 4
+    assert cfg.ppo.clip_range == pytest.approx(0.2)
+
+
+def test_unknown_algo_is_rejected() -> None:
+    raw = minimal()
+    raw["algo"] = "dqn"
+    with pytest.raises(ValidationError):
+        TrainConfig.model_validate(raw)

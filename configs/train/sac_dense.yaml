@@ -1,4 +1,4 @@
-run_name: sac_dense_seed0
+run_name: sac_dense
 seed: 0
 total_timesteps: 20000
 device: cpu
