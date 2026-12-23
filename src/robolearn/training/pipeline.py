@@ -12,7 +12,7 @@ from robolearn.evaluation.basic import EvalResult, evaluate_policy
 from robolearn.training.config import TrainConfig
 from robolearn.training.lineage import git_state, package_versions
 from stable_baselines3.common.env_util import make_vec_env
-from robolearn.training.algorithms import build_model
+from robolearn.training.algorithms import LOG_INTERVAL, UNUSED_SECTIONS, build_model
 
 
 @dataclass(frozen=True)
@@ -48,8 +48,7 @@ def train(config: TrainConfig) -> TrainResult:
         mlflow.set_tags({"git_commit": git.commit, "git_dirty": str(git.is_dirty)})
         if git.is_dirty:
             mlflow.log_text("\n".join(git.dirty_files), "git_dirty_files.txt")
-        unused = "ppo" if config.algo == "sac" else "sac"
-        mlflow.log_params(flatten(config.model_dump(exclude={unused})))
+        mlflow.log_params(flatten(config.model_dump(exclude=UNUSED_SECTIONS[config.algo])))
         mlflow.log_params(package_versions())
         mlflow.log_dict(config.model_dump(), "train_config.json")
 
@@ -62,7 +61,7 @@ def train(config: TrainConfig) -> TrainResult:
         try:
             model = build_model(config, train_env)
             start = time.perf_counter()
-            model.learn(total_timesteps=config.total_timesteps, log_interval=10,
+            model.learn(total_timesteps=config.total_timesteps, log_interval=LOG_INTERVAL[config.algo],
                         tb_log_name=run_name)
             train_seconds = time.perf_counter() - start
         finally:

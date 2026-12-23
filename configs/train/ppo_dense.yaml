@@ -24,3 +24,6 @@ evaluation:
 
 tracking:
   experiment: fetch_reach_ppo
+  tracking_uri: sqlite:///mlflow.db
+  tensorboard_dir: runs/tensorboard
+  model_dir: models

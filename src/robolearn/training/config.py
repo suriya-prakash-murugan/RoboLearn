@@ -30,6 +30,12 @@ class PPOConfig(StrictModel):
     clip_range: float = Field(default=0.2, gt=0, lt=1)   # max policy change per update (~20%)
     ent_coef: float = Field(default=0.0, ge=0)            # fixed exploration bonus (SAC tunes its own)
 
+
+class HERConfig(StrictModel):
+    n_sampled_goal: int = Field(default=4, ge=1, le=16)    # relabelled copies per real experience
+    goal_selection_strategy: Literal["future", "final", "episode"] = "future"
+
+
 class EvalConfig(StrictModel):
     episodes: int = Field(default=100, gt=0)
 
@@ -43,7 +49,7 @@ class TrackingConfig(StrictModel):
 
 class TrainConfig(StrictModel):
     run_name: str = Field(min_length=1)
-    algo: Literal["sac", "ppo"] = "sac"
+    algo: Literal["sac", "ppo", "sac_her"] = "sac"
     seed: int = Field(ge=0)
     total_timesteps: int = Field(gt=0)
     n_envs: int = Field(default=1, ge=1, le=32)        # parallel simulators
@@ -51,5 +57,6 @@ class TrainConfig(StrictModel):
     env: EnvConfig
     sac: SACConfig = Field(default_factory=SACConfig)
     ppo: PPOConfig = Field(default_factory=PPOConfig)
+    her: HERConfig = Field(default_factory=HERConfig)
     evaluation: EvalConfig = Field(default_factory=EvalConfig)
     tracking: TrackingConfig = Field(default_factory=TrackingConfig)

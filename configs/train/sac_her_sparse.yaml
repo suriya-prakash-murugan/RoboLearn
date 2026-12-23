@@ -1,0 +1,30 @@
+run_name: sac_her_sparse
+algo: sac_her
+seed: 0
+total_timesteps: 20000
+device: cpu
+
+env:
+  env_id: FetchReach-v4
+  max_episode_steps: 50
+
+sac:
+  learning_rate: 0.0003
+  buffer_size: 1000000
+  batch_size: 256
+  gamma: 0.99
+  tau: 0.005
+  learning_starts: 100
+
+her:
+  n_sampled_goal: 4
+  goal_selection_strategy: future
+
+evaluation:
+  episodes: 100
+
+tracking:
+  experiment: fetch_reach_sparse
+  tracking_uri: sqlite:///mlflow.db
+  tensorboard_dir: runs/tensorboard
+  model_dir: models

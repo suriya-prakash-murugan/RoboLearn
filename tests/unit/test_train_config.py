@@ -69,3 +69,16 @@ def test_unknown_algo_is_rejected() -> None:
     raw["algo"] = "dqn"
     with pytest.raises(ValidationError):
         TrainConfig.model_validate(raw)
+
+def test_sac_her_config_loads() -> None:
+    cfg = load_config(ROOT / "configs" / "train" / "sac_her_sparse.yaml", TrainConfig)
+    assert cfg.algo == "sac_her"
+    assert cfg.her.n_sampled_goal == 4
+    assert cfg.env.env_id == "FetchReach-v4"
+
+
+def test_unknown_goal_strategy_is_rejected() -> None:
+    raw = minimal()
+    raw["her"] = {"goal_selection_strategy": "random"}
+    with pytest.raises(ValidationError):
+        TrainConfig.model_validate(raw)
