@@ -8,8 +8,12 @@ from pydantic import ValidationError
 from robolearn.config.loader import load_config
 from robolearn.training.config import TrainConfig
 
+from robolearn.training.pipeline import train   # imported here: see note below
+from robolearn.training.checkpoints import CheckpointError
+
 EXIT_OK = 0
 EXIT_BAD_CONFIG = 2
+EXIT_BAD_CHECKPOINT = 3
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -20,6 +24,7 @@ def build_parser() -> argparse.ArgumentParser:
     train_cmd.add_argument("--config", type=Path, required=True, help="Path to a training YAML")
     train_cmd.add_argument("--seed", type=int, help="Override the config's seed")
     train_cmd.add_argument("--timesteps", type=int, help="Override total_timesteps")
+    train_cmd.add_argument("--resume", type=Path, help="Checkpoint folder to continue training from")
     return parser
 
 
@@ -42,11 +47,15 @@ def cmd_train(args: argparse.Namespace) -> int:
         print(f"Invalid training config:\n{error}", file=sys.stderr)
         return EXIT_BAD_CONFIG
 
-    from robolearn.training.pipeline import train   # imported here: see note below
-    result = train(config)
+    try:
+        result = train(config, resume_from=args.resume)
+    except CheckpointError as error:
+        print(f"Cannot resume: {error}", file=sys.stderr)
+        return EXIT_BAD_CHECKPOINT
     print(f"\nRun {result.run_id}: success={result.evaluation.success_rate:.2f}  "
           f"distance={result.evaluation.mean_final_distance_cm:.2f} cm  "
-          f"time={result.train_seconds / 60:.1f} min  model={result.model_path}")
+          f"steps={result.total_timesteps}  time={result.train_seconds / 60:.1f} min  "
+          f"model={result.model_path}")
     return EXIT_OK
 
 

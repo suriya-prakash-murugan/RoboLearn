@@ -16,7 +16,7 @@ def test_invalid_override_returns_exit_code_2() -> None:
 
 
 def test_overrides_are_applied() -> None:
-    args = argparse.Namespace(config=SAC_YAML, seed=7, timesteps=500)
+    args = argparse.Namespace(config=SAC_YAML, seed=7, timesteps=500, resume=None)
     config = load_train_config(args)
     assert config.seed == 7
     assert config.total_timesteps == 500

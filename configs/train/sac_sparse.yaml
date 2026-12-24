@@ -20,7 +20,7 @@ evaluation:
   episodes: 100
 
 tracking:
-  experiment: fetch_reach_sparse
+  experiment: fetch_reach_sac_sparse
   tracking_uri: sqlite:///mlflow.db
   tensorboard_dir: runs/tensorboard
   model_dir: models

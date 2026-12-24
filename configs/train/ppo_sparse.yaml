@@ -1,0 +1,29 @@
+run_name: ppo_sparse
+algo: ppo
+seed: 0
+total_timesteps: 300000
+n_envs: 4
+device: cpu
+
+env:
+  env_id: FetchReach-v4
+  max_episode_steps: 50
+
+ppo:
+  learning_rate: 0.0003
+  n_steps: 2048
+  batch_size: 64
+  n_epochs: 10
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.2
+  ent_coef: 0.0
+
+evaluation:
+  episodes: 100
+
+tracking:
+  experiment: fetch_reach_ppo_sparse
+  tracking_uri: sqlite:///mlflow.db
+  tensorboard_dir: runs/tensorboard
+  model_dir: models

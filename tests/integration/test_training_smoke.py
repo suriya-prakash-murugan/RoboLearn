@@ -5,7 +5,7 @@ import mlflow
 import pytest
 
 from robolearn.envs.factory import EnvConfig
-from robolearn.training.config import EvalConfig, SACConfig, PPOConfig, TrackingConfig, TrainConfig
+from robolearn.training.config import EvalConfig, SACConfig, PPOConfig, TrackingConfig, TrainConfig, CheckpointConfig
 from robolearn.training.pipeline import train
 
 
@@ -25,6 +25,7 @@ def test_tiny_training_run_completes(tmp_path: Path, monkeypatch: pytest.MonkeyP
             tensorboard_dir=str(tmp_path / "tb"),
             model_dir=str(tmp_path / "models"),
         ),
+        checkpoint=CheckpointConfig(every_steps=100),
     )
 
     result = train(config)
@@ -35,6 +36,10 @@ def test_tiny_training_run_completes(tmp_path: Path, monkeypatch: pytest.MonkeyP
     assert "eval_success_rate" in run.data.metrics
     assert run.data.params["seed"] == "0"
     assert "git_commit" in run.data.tags
+
+    run_tags = run.data.tags
+    checkpoint_dir = Path(run_tags["checkpoint_dir"])
+    assert len(list(checkpoint_dir.glob("step_*.zip"))) == 2    # 300 steps, every 100, keep_last 2
 
 def test_tiny_ppo_run_completes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.chdir(tmp_path)

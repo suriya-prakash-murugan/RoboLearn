@@ -1,11 +1,14 @@
 """Build the right SB3 algorithm from a TrainConfig."""
 from typing import Callable
+from pathlib import Path
 
 from gymnasium import Env
 from stable_baselines3 import PPO, SAC, HerReplayBuffer
 from stable_baselines3.common.base_class import BaseAlgorithm
 from stable_baselines3.common.vec_env import VecEnv
+from stable_baselines3.common.off_policy_algorithm import OffPolicyAlgorithm
 
+from robolearn.training.checkpoints import CheckpointManager
 from robolearn.training.config import TrainConfig
 
 
@@ -48,3 +51,14 @@ UNUSED_SECTIONS: dict[str, set[str]] = {
 def build_model(config: TrainConfig, env: Env | VecEnv) -> BaseAlgorithm:
     """Look up the builder for config.algo and call it."""
     return ALGORITHMS[config.algo](config, env)
+
+
+ALGORITHM_CLASSES: dict[str, type[BaseAlgorithm]] = {"sac": SAC, "ppo": PPO, "sac_her": SAC}
+
+def load_model(config: TrainConfig, checkpoint: Path, env: Env | VecEnv) -> BaseAlgorithm:
+    """Rebuild a model from a checkpoint, including SAC's replay buffer if it was saved."""
+    model = ALGORITHM_CLASSES[config.algo].load(checkpoint, env=env, device=config.device)
+    replay = CheckpointManager.replay_path(checkpoint)
+    if isinstance(model, OffPolicyAlgorithm) and replay.is_file():
+        model.load_replay_buffer(replay)
+    return model

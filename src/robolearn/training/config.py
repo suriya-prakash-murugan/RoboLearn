@@ -47,6 +47,12 @@ class TrackingConfig(StrictModel):
     model_dir: str = "models"
 
 
+class CheckpointConfig(StrictModel):
+    every_steps: int = Field(default=5000, gt=0)      # save every N environment steps
+    keep_last: int = Field(default=2, ge=1)           # how many checkpoints to keep on disk
+    save_replay_buffer: bool = True                   # off-policy only (SAC); large on disk
+
+
 class TrainConfig(StrictModel):
     run_name: str = Field(min_length=1)
     algo: Literal["sac", "ppo", "sac_her"] = "sac"
@@ -60,3 +66,4 @@ class TrainConfig(StrictModel):
     her: HERConfig = Field(default_factory=HERConfig)
     evaluation: EvalConfig = Field(default_factory=EvalConfig)
     tracking: TrackingConfig = Field(default_factory=TrackingConfig)
+    checkpoint: CheckpointConfig = Field(default_factory=CheckpointConfig)
