@@ -48,6 +48,8 @@ def test_register_promote_rollback_cycle(tmp_path: Path, monkeypatch: pytest.Mon
     v2 = registry.register(run_gates(tiny_run(tmp_path, 1), gates, registry.champion_nominal()))
     assert registry.promote() == v2                                     # v1 becomes previous
     assert registry.rollback() == v1                                    # instant switch back
+    rows = {r["version"]: r["aliases"] for r in registry.status()}
+    assert "champion" in rows[str(v1)] and "previous_champion" in rows[str(v2)]
     assert registry.champion_spec().startswith("sac:")
     assert Path(registry.champion_spec().split(":", 1)[1]).is_file()
 

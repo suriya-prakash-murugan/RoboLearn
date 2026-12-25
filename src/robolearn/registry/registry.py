@@ -84,7 +84,12 @@ class ModelRegistry:
             versions = self.client.search_model_versions(f"name='{self.name}'")
         except MlflowException:
             return []
-        return [{"version": v.version, "aliases": ",".join(v.aliases) or "-",
+        labels: dict[str, list[str]] = {}
+        for alias in (CHAMPION, CHALLENGER, PREVIOUS):          # ask MLflow directly per alias
+            version = self._alias(alias)
+            if version is not None:
+                labels.setdefault(str(version.version), []).append(alias)
+        return [{"version": str(v.version), "aliases": ",".join(labels.get(str(v.version), [])) or "-",
                  "algo": v.tags.get("algo", "?"), "nominal": v.tags.get("gate_nominal_success", "?"),
                  "run": v.run_id[:8]}
                 for v in sorted(versions, key=lambda v: int(v.version))]
