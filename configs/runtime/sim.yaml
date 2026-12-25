@@ -1,0 +1,17 @@
+policy: champion
+fallback: p_controller
+gates_config: configs/gates/default.yaml
+control_hz: 25
+realtime: true
+episodes: 5
+seed: 1000
+env:
+  env_id: FetchReach-v4
+  max_episode_steps: 50
+safety:
+  max_action_delta: 0.5
+  workspace_min: [1.05, 0.40, 0.35]
+  workspace_max: [1.65, 1.10, 0.95]
+  inference_timeout_ms: 20
+  max_consecutive_faults: 5
+event_log: logs/runtime_events.jsonl

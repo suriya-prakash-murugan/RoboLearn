@@ -1,0 +1,7 @@
+faults:
+  nan_obs_at: [10]
+  wrong_obs_shape_at: [20]
+  nan_action_at: [30]
+  slow_inference_at: [40]
+  slow_inference_ms: 60
+  disconnect_at: 230

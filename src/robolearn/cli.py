@@ -16,6 +16,7 @@ EXIT_BAD_CONFIG = 2
 EXIT_BAD_CHECKPOINT = 3
 EXIT_GATE_FAILED = 4
 EXIT_REGISTRY = 5
+EXIT_SAFE_STOP = 6
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -47,6 +48,10 @@ def build_parser() -> argparse.ArgumentParser:
         cmd.add_argument("--config", type=Path, default=Path("configs/gates/default.yaml"))
         if name == "promote":
             cmd.add_argument("--version", help="Version to promote (default: the challenger)")
+
+    serve_cmd = commands.add_parser("serve", help="Run a policy in the real-time control loop")
+    serve_cmd.add_argument("--config", type=Path, default=Path("configs/runtime/sim.yaml"))
+    serve_cmd.add_argument("--episodes", type=int)
     
     return parser
 
@@ -156,6 +161,19 @@ def cmd_registry(args: argparse.Namespace) -> int:
     for r in rows:
         print(f"  v{r['version']:<3} {r['aliases']:<28} algo={r['algo']:<8} nominal={r['nominal']:<6} run={r['run']}")
     return EXIT_OK
+
+def cmd_serve(args: argparse.Namespace) -> int:
+    from robolearn.runtime.app import RuntimeConfig, run_runtime
+    try:
+        config = load_config(args.config, RuntimeConfig)
+        if args.episodes is not None:
+            config = RuntimeConfig.model_validate({**config.model_dump(), "episodes": args.episodes})
+    except (FileNotFoundError, ValidationError) as error:
+        print(f"Invalid runtime config:\n{error}", file=sys.stderr)
+        return EXIT_BAD_CONFIG
+    summary = run_runtime(config)
+    print(summary.report())
+    return EXIT_SAFE_STOP if summary.final_state == "safe_stop" else EXIT_OK
 
 
 COMMANDS = {"train": cmd_train, "evaluate": cmd_evaluate, "gate": cmd_gate,
