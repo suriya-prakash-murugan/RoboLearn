@@ -177,7 +177,8 @@ def cmd_serve(args: argparse.Namespace) -> int:
 
 
 COMMANDS = {"train": cmd_train, "evaluate": cmd_evaluate, "gate": cmd_gate,
-            "promote": cmd_promote, "rollback": cmd_rollback, "registry": cmd_registry}
+            "promote": cmd_promote, "rollback": cmd_rollback, "registry": cmd_registry,
+            "serve": cmd_serve}
 
 
 def main(argv: list[str] | None = None) -> int:

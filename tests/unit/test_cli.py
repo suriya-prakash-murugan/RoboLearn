@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 
-from robolearn.cli import EXIT_BAD_CONFIG, load_train_config, main
+from robolearn.cli import EXIT_BAD_CONFIG, load_train_config, main, COMMANDS, build_parser
 
 SAC_YAML = Path(__file__).parents[2] / "configs" / "train" / "sac_dense.yaml"
 
@@ -20,3 +20,8 @@ def test_overrides_are_applied() -> None:
     config = load_train_config(args)
     assert config.seed == 7
     assert config.total_timesteps == 500
+
+def test_every_cli_command_has_a_handler() -> None:
+    parser = build_parser()
+    subparsers = next(a for a in parser._actions if a.dest == "command")
+    assert set(subparsers.choices) == set(COMMANDS)
