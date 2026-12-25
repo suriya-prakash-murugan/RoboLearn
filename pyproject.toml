@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.11,<3.12"
 dependencies = [
     "gymnasium-robotics>=1.4",
+    "matplotlib>=3.11.2",
     "mlflow>=3.19.0",
     "mujoco>=3.2,<3.4",
     "pydantic>=2.14.4",

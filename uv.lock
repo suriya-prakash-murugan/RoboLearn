@@ -1739,6 +1739,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "gymnasium-robotics" },
+    { name = "matplotlib" },
     { name = "mlflow" },
     { name = "mujoco" },
     { name = "pydantic" },
@@ -1758,6 +1759,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "gymnasium-robotics", specifier = ">=1.4" },
+    { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "mlflow", specifier = ">=3.19.0" },
     { name = "mujoco", specifier = ">=3.2,<3.4" },
     { name = "pydantic", specifier = ">=2.14.4" },

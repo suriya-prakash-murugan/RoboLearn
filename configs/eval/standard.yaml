@@ -1,0 +1,18 @@
+episodes: 100
+env:
+  env_id: FetchReach-v4
+  max_episode_steps: 50
+scenarios:
+  - name: nominal
+  - name: obs_noise_1cm
+    obs_noise_std: 0.01
+  - name: obs_noise_2cm
+    obs_noise_std: 0.02
+  - name: action_delay_1
+    action_delay_steps: 1
+  - name: action_delay_2
+    action_delay_steps: 2
+  - name: damping_x3
+    damping_scale: 3.0
+  - name: far_goals_ood
+    target_range: 0.22

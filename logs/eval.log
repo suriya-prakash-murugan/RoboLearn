@@ -1,0 +1,100 @@
+nohup: ignoring input
+AdroitHandRelocateDense-v1, AdroitHandHammerDense-v1, AdroitHandDoorDense-v1 environment's reward functions were updated in v1.2.1 without an environment version update. Therefore, use gymnasium-robotics==1.2.0 for v1 reproducibility or use v2 in gymnasium-robotics>=1.4.3. See https://github.com/Farama-Foundation/Gymnasium-Robotics/pull/220 for more details
+2026/12/24 08:57:49 INFO mlflow.tracking.fluent: Experiment with name 'fetch_reach_evaluation' does not exist. Creating a new experiment.
+random                                        nominal          success=0.02 dist=22.63cm
+random                                        obs_noise_1cm    success=0.01 dist=23.96cm
+random                                        obs_noise_2cm    success=0.00 dist=21.87cm
+random                                        action_delay_1   success=0.00 dist=24.66cm
+random                                        action_delay_2   success=0.00 dist=22.45cm
+random                                        damping_x3       success=0.00 dist=23.44cm
+random                                        far_goals_ood    success=0.00 dist=28.46cm
+p_controller                                  nominal          success=1.00 dist=0.20cm
+p_controller                                  obs_noise_1cm    success=1.00 dist=1.19cm
+p_controller                                  obs_noise_2cm    success=1.00 dist=2.22cm
+p_controller                                  action_delay_1   success=1.00 dist=0.20cm
+p_controller                                  action_delay_2   success=0.49 dist=4.69cm
+p_controller                                  damping_x3       success=1.00 dist=0.20cm
+p_controller                                  far_goals_ood    success=0.87 dist=1.40cm
+Wrapping the env with a `Monitor` wrapper
+Wrapping the env in a DummyVecEnv.
+sac:sac_dense_sac_seed0_f41a5ecd              nominal          success=0.96 dist=2.71cm
+sac:sac_dense_sac_seed0_f41a5ecd              obs_noise_1cm    success=0.92 dist=3.05cm
+sac:sac_dense_sac_seed0_f41a5ecd              obs_noise_2cm    success=0.86 dist=3.59cm
+sac:sac_dense_sac_seed0_f41a5ecd              action_delay_1   success=0.92 dist=2.92cm
+sac:sac_dense_sac_seed0_f41a5ecd              action_delay_2   success=0.38 dist=5.92cm
+sac:sac_dense_sac_seed0_f41a5ecd              damping_x3       success=0.96 dist=2.71cm
+sac:sac_dense_sac_seed0_f41a5ecd              far_goals_ood    success=0.66 dist=4.19cm
+Wrapping the env with a `Monitor` wrapper
+Wrapping the env in a DummyVecEnv.
+sac:sac_dense_sac_seed1_20c5264d              nominal          success=0.98 dist=2.60cm
+sac:sac_dense_sac_seed1_20c5264d              obs_noise_1cm    success=0.94 dist=2.79cm
+sac:sac_dense_sac_seed1_20c5264d              obs_noise_2cm    success=0.86 dist=3.27cm
+sac:sac_dense_sac_seed1_20c5264d              action_delay_1   success=0.94 dist=2.92cm
+sac:sac_dense_sac_seed1_20c5264d              action_delay_2   success=0.31 dist=6.66cm
+sac:sac_dense_sac_seed1_20c5264d              damping_x3       success=0.98 dist=2.60cm
+sac:sac_dense_sac_seed1_20c5264d              far_goals_ood    success=0.74 dist=3.83cm
+Wrapping the env with a `Monitor` wrapper
+Wrapping the env in a DummyVecEnv.
+sac:sac_dense_sac_seed2_825dea5f              nominal          success=1.00 dist=2.11cm
+sac:sac_dense_sac_seed2_825dea5f              obs_noise_1cm    success=1.00 dist=2.50cm
+sac:sac_dense_sac_seed2_825dea5f              obs_noise_2cm    success=0.90 dist=3.14cm
+sac:sac_dense_sac_seed2_825dea5f              action_delay_1   success=0.97 dist=3.13cm
+sac:sac_dense_sac_seed2_825dea5f              action_delay_2   success=0.35 dist=5.92cm
+sac:sac_dense_sac_seed2_825dea5f              damping_x3       success=1.00 dist=2.11cm
+sac:sac_dense_sac_seed2_825dea5f              far_goals_ood    success=0.76 dist=3.78cm
+Wrapping the env with a `Monitor` wrapper
+Wrapping the env in a DummyVecEnv.
+sac_her:sac_her_sparse_sac_her_seed0_004a2c45 nominal          success=1.00 dist=1.41cm
+sac_her:sac_her_sparse_sac_her_seed0_004a2c45 obs_noise_1cm    success=1.00 dist=1.95cm
+sac_her:sac_her_sparse_sac_her_seed0_004a2c45 obs_noise_2cm    success=0.94 dist=2.78cm
+sac_her:sac_her_sparse_sac_her_seed0_004a2c45 action_delay_1   success=0.88 dist=2.96cm
+sac_her:sac_her_sparse_sac_her_seed0_004a2c45 action_delay_2   success=0.33 dist=5.74cm
+sac_her:sac_her_sparse_sac_her_seed0_004a2c45 damping_x3       success=1.00 dist=1.41cm
+sac_her:sac_her_sparse_sac_her_seed0_004a2c45 far_goals_ood    success=0.86 dist=2.46cm
+Wrapping the env with a `Monitor` wrapper
+Wrapping the env in a DummyVecEnv.
+sac_her:sac_her_sparse_sac_her_seed1_dfcbe2f5 nominal          success=1.00 dist=1.09cm
+sac_her:sac_her_sparse_sac_her_seed1_dfcbe2f5 obs_noise_1cm    success=1.00 dist=1.80cm
+sac_her:sac_her_sparse_sac_her_seed1_dfcbe2f5 obs_noise_2cm    success=0.98 dist=2.65cm
+sac_her:sac_her_sparse_sac_her_seed1_dfcbe2f5 action_delay_1   success=0.90 dist=3.10cm
+sac_her:sac_her_sparse_sac_her_seed1_dfcbe2f5 action_delay_2   success=0.35 dist=5.85cm
+sac_her:sac_her_sparse_sac_her_seed1_dfcbe2f5 damping_x3       success=1.00 dist=1.09cm
+sac_her:sac_her_sparse_sac_her_seed1_dfcbe2f5 far_goals_ood    success=0.87 dist=2.30cm
+Wrapping the env with a `Monitor` wrapper
+Wrapping the env in a DummyVecEnv.
+sac_her:sac_her_sparse_sac_her_seed2_ded55948 nominal          success=1.00 dist=1.44cm
+sac_her:sac_her_sparse_sac_her_seed2_ded55948 obs_noise_1cm    success=1.00 dist=2.05cm
+sac_her:sac_her_sparse_sac_her_seed2_ded55948 obs_noise_2cm    success=0.96 dist=2.84cm
+sac_her:sac_her_sparse_sac_her_seed2_ded55948 action_delay_1   success=0.94 dist=3.08cm
+sac_her:sac_her_sparse_sac_her_seed2_ded55948 action_delay_2   success=0.20 dist=6.68cm
+sac_her:sac_her_sparse_sac_her_seed2_ded55948 damping_x3       success=1.00 dist=1.44cm
+sac_her:sac_her_sparse_sac_her_seed2_ded55948 far_goals_ood    success=0.84 dist=2.32cm
+Wrapping the env with a `Monitor` wrapper
+Wrapping the env in a DummyVecEnv.
+ppo:ppo_dense_ppo_seed0_f3d0c4c4              nominal          success=1.00 dist=1.15cm
+ppo:ppo_dense_ppo_seed0_f3d0c4c4              obs_noise_1cm    success=1.00 dist=1.59cm
+ppo:ppo_dense_ppo_seed0_f3d0c4c4              obs_noise_2cm    success=1.00 dist=2.47cm
+ppo:ppo_dense_ppo_seed0_f3d0c4c4              action_delay_1   success=1.00 dist=1.17cm
+ppo:ppo_dense_ppo_seed0_f3d0c4c4              action_delay_2   success=0.38 dist=5.32cm
+ppo:ppo_dense_ppo_seed0_f3d0c4c4              damping_x3       success=1.00 dist=1.15cm
+ppo:ppo_dense_ppo_seed0_f3d0c4c4              far_goals_ood    success=0.86 dist=2.26cm
+Wrapping the env with a `Monitor` wrapper
+Wrapping the env in a DummyVecEnv.
+ppo:ppo_dense_ppo_seed1_c609939f              nominal          success=1.00 dist=1.21cm
+ppo:ppo_dense_ppo_seed1_c609939f              obs_noise_1cm    success=1.00 dist=1.71cm
+ppo:ppo_dense_ppo_seed1_c609939f              obs_noise_2cm    success=1.00 dist=2.58cm
+ppo:ppo_dense_ppo_seed1_c609939f              action_delay_1   success=1.00 dist=1.21cm
+ppo:ppo_dense_ppo_seed1_c609939f              action_delay_2   success=0.37 dist=5.54cm
+ppo:ppo_dense_ppo_seed1_c609939f              damping_x3       success=1.00 dist=1.21cm
+ppo:ppo_dense_ppo_seed1_c609939f              far_goals_ood    success=0.86 dist=2.28cm
+Wrapping the env with a `Monitor` wrapper
+Wrapping the env in a DummyVecEnv.
+ppo:ppo_dense_ppo_seed2_23814aa9              nominal          success=1.00 dist=1.33cm
+ppo:ppo_dense_ppo_seed2_23814aa9              obs_noise_1cm    success=1.00 dist=1.74cm
+ppo:ppo_dense_ppo_seed2_23814aa9              obs_noise_2cm    success=0.97 dist=2.57cm
+ppo:ppo_dense_ppo_seed2_23814aa9              action_delay_1   success=1.00 dist=1.32cm
+ppo:ppo_dense_ppo_seed2_23814aa9              action_delay_2   success=0.31 dist=5.67cm
+ppo:ppo_dense_ppo_seed2_23814aa9              damping_x3       success=1.00 dist=1.33cm
+ppo:ppo_dense_ppo_seed2_23814aa9              far_goals_ood    success=0.87 dist=2.31cm
+
+Report written to reports/phase3

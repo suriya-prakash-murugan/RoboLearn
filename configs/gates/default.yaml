@@ -1,0 +1,16 @@
+suite: configs/eval/standard.yaml
+episodes: 100
+checks:
+  - scenario: nominal
+    min_success: 0.95
+  - scenario: obs_noise_1cm
+    min_success: 0.90
+  - scenario: action_delay_1
+    min_success: 0.85
+  - scenario: far_goals_ood
+    min_success: 0.80
+max_latency_ms_p95: 10.0
+require_clean_git: true
+max_regression_vs_champion: 0.02
+tracking_uri: sqlite:///mlflow.db
+model_name: fetchreach-policy
