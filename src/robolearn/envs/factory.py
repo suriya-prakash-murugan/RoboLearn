@@ -1,4 +1,5 @@
 """Environment settings and the single function that creates environments."""
+
 from typing import Literal
 
 import gymnasium as gym

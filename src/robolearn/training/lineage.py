@@ -1,4 +1,5 @@
 """Record which code and libraries produced a run."""
+
 import subprocess
 from dataclasses import dataclass
 from importlib.metadata import PackageNotFoundError, version

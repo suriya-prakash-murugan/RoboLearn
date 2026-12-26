@@ -1,4 +1,5 @@
 """Load any YAML file into any validated Pydantic config class."""
+
 from pathlib import Path
 from typing import TypeVar
 

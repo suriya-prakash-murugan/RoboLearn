@@ -1,8 +1,12 @@
 import numpy as np
 import pytest
 
-from robolearn.runtime.validators import (ActionError, ObservationError, validate_action,
-                                          validate_observation)
+from robolearn.runtime.validators import (
+    ActionError,
+    ObservationError,
+    validate_action,
+    validate_observation,
+)
 
 
 def good_obs() -> dict:

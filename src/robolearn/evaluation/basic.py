@@ -1,4 +1,5 @@
 """The standard exam: the same goals for every policy."""
+
 from dataclasses import dataclass
 
 import numpy as np

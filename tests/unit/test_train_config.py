@@ -1,4 +1,5 @@
 """Tests for TrainConfig and the YAML loader."""
+
 from pathlib import Path
 
 import pytest
@@ -13,8 +14,12 @@ SAC_YAML = ROOT / "configs" / "train" / "sac_dense.yaml"
 
 def minimal() -> dict:
     """The smallest valid training config, used as a base for edits."""
-    return {"run_name": "t", "seed": 0, "total_timesteps": 100,
-            "env": {"env_id": "FetchReachDense-v4"}}
+    return {
+        "run_name": "t",
+        "seed": 0,
+        "total_timesteps": 100,
+        "env": {"env_id": "FetchReachDense-v4"},
+    }
 
 
 def test_real_yaml_loads() -> None:
@@ -32,7 +37,7 @@ def test_missing_sections_get_defaults() -> None:
 
 def test_typo_inside_nested_section_is_rejected() -> None:
     raw = minimal()
-    raw["sac"] = {"learning_rat": 0.001}           # typo
+    raw["sac"] = {"learning_rat": 0.001}  # typo
     with pytest.raises(ValidationError):
         TrainConfig.model_validate(raw)
 
@@ -69,6 +74,7 @@ def test_unknown_algo_is_rejected() -> None:
     raw["algo"] = "dqn"
     with pytest.raises(ValidationError):
         TrainConfig.model_validate(raw)
+
 
 def test_sac_her_config_loads() -> None:
     cfg = load_config(ROOT / "configs" / "train" / "sac_her_sparse.yaml", TrainConfig)

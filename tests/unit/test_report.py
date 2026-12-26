@@ -1,4 +1,5 @@
 """Grouping seeds, aggregating, plotting, and reading model filenames."""
+
 from pathlib import Path
 
 import pytest
@@ -18,8 +19,9 @@ def test_group_strips_seed_and_run_id() -> None:
 
 
 def test_aggregate_averages_across_seeds() -> None:
-    rows = aggregate([fake("sac:x_sac_seed0_aaaaaaaa", 0.9, 2.0),
-                      fake("sac:x_sac_seed1_bbbbbbbb", 1.0, 3.0)])
+    rows = aggregate(
+        [fake("sac:x_sac_seed0_aaaaaaaa", 0.9, 2.0), fake("sac:x_sac_seed1_bbbbbbbb", 1.0, 3.0)]
+    )
     assert len(rows) == 1
     assert rows[0]["n_seeds"] == 2
     assert rows[0]["success_mean"] == pytest.approx(0.95)

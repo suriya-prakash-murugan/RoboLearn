@@ -1,4 +1,5 @@
 """Unit tests for the Policy interface and the two baselines (no simulator needed)."""
+
 import numpy as np
 import pytest
 
@@ -23,6 +24,7 @@ def test_policy_interface_cannot_be_created_directly() -> None:
 
 # ---------- RandomPolicy ----------
 
+
 def test_random_action_has_valid_shape_type_and_range() -> None:
     action = RandomPolicy(seed=0).predict(make_obs([0, 0, 0], [0, 0, 0]))
     assert action.shape == (4,)
@@ -38,6 +40,7 @@ def test_random_is_repeatable_with_same_seed() -> None:
 
 
 # ---------- ProportionalController ----------
+
 
 def test_p_controller_moves_toward_goal() -> None:
     # goal is 2 cm in +x  ->  action x = 1.0 * 0.02 / 0.05 = 0.4

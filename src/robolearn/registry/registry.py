@@ -1,5 +1,6 @@
 """MLflow Model Registry: register gate-approved models, promote, roll back."""
-from datetime import datetime, timezone
+
+from datetime import UTC, datetime
 
 from mlflow import MlflowClient
 from mlflow.entities.model_registry import ModelVersion
@@ -36,19 +37,30 @@ class ModelRegistry:
         try:
             self.client.get_registered_model(self.name)
         except MlflowException:
-            self.client.create_registered_model(self.name, description="Gate-approved FetchReach policies")
+            self.client.create_registered_model(
+                self.name, description="Gate-approved FetchReach policies"
+            )
         run = self.client.get_run(report.run_id)
         version = self.client.create_model_version(
-            name=self.name, source=f"{run.info.artifact_uri}/model", run_id=report.run_id,
-            tags={"algo": report.algo, "gate_passed": "true",
-                  "gate_nominal_success": str(report.nominal_success),
-                  "model_file": report.model_path.name},
+            name=self.name,
+            source=f"{run.info.artifact_uri}/model",
+            run_id=report.run_id,
+            tags={
+                "algo": report.algo,
+                "gate_passed": "true",
+                "gate_nominal_success": str(report.nominal_success),
+                "model_file": report.model_path.name,
+            },
         )
         self.client.set_registered_model_alias(self.name, CHALLENGER, version.version)
         return version.version
 
     def promote(self, version: str | None = None) -> str:
-        target = self.client.get_model_version(self.name, version) if version else self._alias(CHALLENGER)
+        target = (
+            self.client.get_model_version(self.name, version)
+            if version
+            else self._alias(CHALLENGER)
+        )
         if target is None:
             raise RegistryError("no challenger to promote; register a gate-approved model first")
         if target.tags.get("gate_passed") != "true":
@@ -59,8 +71,9 @@ class ModelRegistry:
         if current:
             self.client.set_registered_model_alias(self.name, PREVIOUS, current.version)
         self.client.set_registered_model_alias(self.name, CHAMPION, target.version)
-        self.client.set_model_version_tag(self.name, target.version, "promoted_at",
-                                          datetime.now(timezone.utc).isoformat())
+        self.client.set_model_version_tag(
+            self.name, target.version, "promoted_at", datetime.now(UTC).isoformat()
+        )
         return target.version
 
     def rollback(self) -> str:
@@ -77,6 +90,8 @@ class ModelRegistry:
         champion = self._alias(CHAMPION)
         if champion is None:
             raise RegistryError("no champion model; promote one first")
+        if champion.run_id is None:
+            raise RegistryError(f"champion v{champion.version} has no source run; cannot download it")
         return f"{champion.tags['algo']}:{download_model(champion.run_id, self.tracking_uri)}"
 
     def status(self) -> list[dict[str, str]]:
@@ -85,11 +100,17 @@ class ModelRegistry:
         except MlflowException:
             return []
         labels: dict[str, list[str]] = {}
-        for alias in (CHAMPION, CHALLENGER, PREVIOUS):          # ask MLflow directly per alias
+        for alias in (CHAMPION, CHALLENGER, PREVIOUS):  # ask MLflow directly per alias
             version = self._alias(alias)
             if version is not None:
                 labels.setdefault(str(version.version), []).append(alias)
-        return [{"version": str(v.version), "aliases": ",".join(labels.get(str(v.version), [])) or "-",
-                 "algo": v.tags.get("algo", "?"), "nominal": v.tags.get("gate_nominal_success", "?"),
-                 "run": v.run_id[:8]}
-                for v in sorted(versions, key=lambda v: int(v.version))]
+        return [
+            {
+                "version": str(v.version),
+                "aliases": ",".join(labels.get(str(v.version), [])) or "-",
+                "algo": v.tags.get("algo", "?"),
+                "nominal": v.tags.get("gate_nominal_success", "?"),
+                "run": (v.run_id or "-")[:8],
+            }
+            for v in sorted(versions, key=lambda v: int(v.version))
+        ]

@@ -1,4 +1,5 @@
 """Acceptance gates: the evidence a model must show before it may be registered."""
+
 import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -51,15 +52,23 @@ class GateReport:
         return all(check.passed for check in self.checks)
 
     def to_json(self) -> str:
-        return json.dumps({"run_id": self.run_id, "algo": self.algo, "passed": self.passed,
-                           "nominal_success": self.nominal_success,
-                           "checks": [asdict(c) for c in self.checks]}, indent=2)
+        return json.dumps(
+            {
+                "run_id": self.run_id,
+                "algo": self.algo,
+                "passed": self.passed,
+                "nominal_success": self.nominal_success,
+                "checks": [asdict(c) for c in self.checks],
+            },
+            indent=2,
+        )
 
 
 def download_model(run_id: str, tracking_uri: str) -> Path:
     """Fetch the run's model artifact to a local folder and return the .zip inside."""
-    local = mlflow.artifacts.download_artifacts(run_id=run_id, artifact_path="model",
-                                                tracking_uri=tracking_uri)
+    local = mlflow.artifacts.download_artifacts(
+        run_id=run_id, artifact_path="model", tracking_uri=tracking_uri
+    )
     zips = sorted(Path(local).glob("*.zip"))
     if not zips:
         raise FileNotFoundError(f"run {run_id} has no model .zip artifact")
@@ -90,24 +99,39 @@ def run_gates(run_id: str, config: GateConfig, champion_nominal: float | None = 
     nominal, latencies = None, []
     for check in config.checks:
         result = evaluate_scenario(policy, scenarios[check.scenario], suite)
-        checks.append(CheckResult(f"success[{check.scenario}]", f"{result.success_rate:.3f}",
-                                  f">= {check.min_success}", result.success_rate >= check.min_success))
+        checks.append(
+            CheckResult(
+                f"success[{check.scenario}]",
+                f"{result.success_rate:.3f}",
+                f">= {check.min_success}",
+                result.success_rate >= check.min_success,
+            )
+        )
         latencies.append(result.latency_ms_p95)
         if check.scenario == "nominal":
             nominal = result.success_rate
 
     # 3. deployment budget
     p95 = max(latencies)
-    checks.append(CheckResult("latency_ms_p95", f"{p95:.3f}", f"< {config.max_latency_ms_p95}",
-                              p95 < config.max_latency_ms_p95))
+    checks.append(
+        CheckResult(
+            "latency_ms_p95",
+            f"{p95:.3f}",
+            f"< {config.max_latency_ms_p95}",
+            p95 < config.max_latency_ms_p95,
+        )
+    )
 
     # 4. never worse than what is live now
     if champion_nominal is not None and nominal is not None:
         floor = champion_nominal - config.max_regression_vs_champion
-        checks.append(CheckResult("no_regression_vs_champion", f"{nominal:.3f}", f">= {floor:.3f}",
-                                  nominal >= floor))
+        checks.append(
+            CheckResult(
+                "no_regression_vs_champion", f"{nominal:.3f}", f">= {floor:.3f}", nominal >= floor
+            )
+        )
 
     report = GateReport(run_id, algo, model_path, nominal, tuple(checks))
-    client.log_text(run_id, report.to_json(), "gate_report.json")   # evidence attached to the run
+    client.log_text(run_id, report.to_json(), "gate_report.json")  # evidence attached to the run
     client.set_tag(run_id, "gate_passed", str(report.passed))
     return report

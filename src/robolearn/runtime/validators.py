@@ -1,4 +1,5 @@
 """Reject observations and actions the controller must never act on."""
+
 import numpy as np
 
 OBS_SCHEMA = {"observation": (10,), "achieved_goal": (3,), "desired_goal": (3,)}

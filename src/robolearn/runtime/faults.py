@@ -1,4 +1,5 @@
 """Failure injection: decorators that break things on purpose at chosen control steps."""
+
 import time
 
 import numpy as np
@@ -18,12 +19,18 @@ class FaultConfig(StrictModel):
     disconnect_at: int | None = None
 
     def any(self) -> bool:
-        return bool(self.nan_obs_at or self.wrong_obs_shape_at or self.nan_action_at
-                    or self.slow_inference_at or self.disconnect_at is not None)
+        return bool(
+            self.nan_obs_at
+            or self.wrong_obs_shape_at
+            or self.nan_action_at
+            or self.slow_inference_at
+            or self.disconnect_at is not None
+        )
 
 
 class FaultClock:
     """Shared step counter, so robot and policy faults use the same step numbers."""
+
     def __init__(self) -> None:
         self.step = 0
 
@@ -37,7 +44,10 @@ class FaultyRobot(RobotInterface):
 
     def step(self, action: np.ndarray) -> tuple[Observation, bool, dict]:
         self._clock.step += 1
-        if self._faults.disconnect_at is not None and self._clock.step >= self._faults.disconnect_at:
+        if (
+            self._faults.disconnect_at is not None
+            and self._clock.step >= self._faults.disconnect_at
+        ):
             raise RobotDisconnected(f"simulated disconnect at step {self._clock.step}")
         obs, done, info = self._robot.step(action)
         return self._corrupt(obs), done, info

@@ -1,4 +1,5 @@
 """Baseline 1: choose a completely random action every step."""
+
 import numpy as np
 
 from robolearn.controllers.base import Observation, Policy

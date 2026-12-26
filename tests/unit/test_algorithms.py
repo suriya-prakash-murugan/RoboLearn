@@ -1,4 +1,5 @@
 """The algorithm factory builds what the config asks for."""
+
 import pytest
 from stable_baselines3 import PPO, SAC, HerReplayBuffer
 
@@ -8,14 +9,18 @@ from robolearn.training.config import PPOConfig, SACConfig, TrainConfig
 
 
 def tiny(algo: str) -> TrainConfig:
-    return TrainConfig(run_name="t", algo=algo, seed=0, total_timesteps=100,
-                       env=EnvConfig(env_id="FetchReach-v4"),
-                       sac=SACConfig(buffer_size=1_000),
-                       ppo=PPOConfig(n_steps=64, batch_size=32))
+    return TrainConfig(
+        run_name="t",
+        algo=algo,
+        seed=0,
+        total_timesteps=100,
+        env=EnvConfig(env_id="FetchReach-v4"),
+        sac=SACConfig(buffer_size=1_000),
+        ppo=PPOConfig(n_steps=64, batch_size=32),
+    )
 
 
-@pytest.mark.parametrize(("algo", "expected_class"),
-                         [("sac", SAC), ("ppo", PPO), ("sac_her", SAC)])
+@pytest.mark.parametrize(("algo", "expected_class"), [("sac", SAC), ("ppo", PPO), ("sac_her", SAC)])
 def test_factory_builds_requested_algorithm(algo: str, expected_class: type) -> None:
     config = tiny(algo)
     env = make_env(config.env)

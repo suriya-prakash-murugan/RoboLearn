@@ -24,7 +24,9 @@ def test_latency_histogram_buckets(tel):
     tel.inference_latency(3.0)
     assert value(tel, "robolearn_inference_latency_ms_count") == 2.0
     assert value(tel, "robolearn_inference_latency_ms_sum") == pytest.approx(3.3)
-    assert value(tel, "robolearn_inference_latency_ms_bucket", le="0.5") == 1.0  # only 0.3 is <= 0.5
+    assert (
+        value(tel, "robolearn_inference_latency_ms_bucket", le="0.5") == 1.0
+    )  # only 0.3 is <= 0.5
 
 
 def test_state_codes(tel):
@@ -52,11 +54,13 @@ def test_model_switch_keeps_one_label(tel):
     tel.model_version("p_controller")
     tel.model_version("ppo:/tmp/x/ppo_dense_ppo_seed0_47e3080b.zip")
     assert value(tel, "robolearn_model_info", kind="p_controller", name="p_controller") is None
-    assert value(tel, "robolearn_model_info", kind="ppo", name="ppo_dense_ppo_seed0_47e3080b") == 1.0
+    assert (
+        value(tel, "robolearn_model_info", kind="ppo", name="ppo_dense_ppo_seed0_47e3080b") == 1.0
+    )
 
 
 def test_instances_have_separate_registries():
-    a, b = PrometheusTelemetry(), PrometheusTelemetry()   # would raise with the global registry
+    a, b = PrometheusTelemetry(), PrometheusTelemetry()  # would raise with the global registry
     a.deadline_miss()
     assert value(b, "robolearn_deadline_misses_total") == 0.0
 

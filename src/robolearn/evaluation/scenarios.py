@@ -1,7 +1,7 @@
 """Scenario definitions and how to build each scenario's environment."""
-from pydantic import BaseModel, ConfigDict, Field
 
 import gymnasium as gym
+from pydantic import BaseModel, ConfigDict, Field
 
 from robolearn.envs.factory import EnvConfig, make_env
 from robolearn.evaluation.wrappers import ActionDelay, DampingScale, GoalRange, ObservationNoise
@@ -10,7 +10,7 @@ from robolearn.evaluation.wrappers import ActionDelay, DampingScale, GoalRange, 
 class Scenario(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
     name: str = Field(min_length=1)
-    obs_noise_std: float = Field(default=0.0, ge=0, le=0.1)    # metres
+    obs_noise_std: float = Field(default=0.0, ge=0, le=0.1)  # metres
     action_delay_steps: int = Field(default=0, ge=0, le=10)
     damping_scale: float = Field(default=1.0, gt=0, le=20)
     target_range: float | None = Field(default=None, gt=0, le=0.4)

@@ -1,4 +1,5 @@
 """Adapter: make any Stable-Baselines3 model usable as a Policy."""
+
 import numpy as np
 from stable_baselines3.common.base_class import BaseAlgorithm
 
@@ -13,5 +14,5 @@ class SB3Policy(Policy):
         self.name = name
 
     def predict(self, obs: Observation) -> np.ndarray:
-        action, _ = self._model.predict(obs, deterministic=True)   # no exploration noise
+        action, _ = self._model.predict(obs, deterministic=True)  # no exploration noise
         return np.asarray(action, dtype=np.float32)

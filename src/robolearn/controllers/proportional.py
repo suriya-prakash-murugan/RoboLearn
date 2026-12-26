@@ -1,4 +1,5 @@
 """Baseline 2: move the gripper straight toward the goal (P-controller)."""
+
 import numpy as np
 
 from robolearn.controllers.base import Observation, Policy
@@ -16,6 +17,6 @@ class ProportionalController(Policy):
         self.gain = gain
 
     def predict(self, obs: Observation) -> np.ndarray:
-        error = obs["desired_goal"] - obs["achieved_goal"]        # metres, shape (3,)
+        error = obs["desired_goal"] - obs["achieved_goal"]  # metres, shape (3,)
         xyz = np.clip(self.gain * error / self.MAX_STEP_M, -1.0, 1.0)
-        return np.append(xyz, 0.0).astype(np.float32)             # 4th value: gripper, unused
+        return np.append(xyz, 0.0).astype(np.float32)  # 4th value: gripper, unused

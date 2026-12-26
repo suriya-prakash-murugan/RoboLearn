@@ -1,4 +1,5 @@
 """Integration tests: baselines running in the real FetchReach simulator."""
+
 from robolearn.controllers.base import Policy
 from robolearn.controllers.proportional import ProportionalController
 from robolearn.controllers.random_policy import RandomPolicy

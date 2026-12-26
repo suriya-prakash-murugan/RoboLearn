@@ -1,4 +1,5 @@
 """Tests for EnvConfig and make_env."""
+
 from pathlib import Path
 
 import pytest
@@ -12,6 +13,7 @@ CONFIG_PATH = Path(__file__).parents[2] / "configs" / "env" / "fetch_reach.yaml"
 
 
 # ---------- Tests for EnvConfig (the settings checker) ----------
+
 
 def test_yaml_file_is_valid() -> None:
     """The real settings file must load into a valid EnvConfig."""
@@ -36,6 +38,7 @@ def test_bad_values_are_rejected() -> None:
 
 
 # ---------- Tests for make_env (the environment builder) ----------
+
 
 def test_env_has_expected_shapes() -> None:
     """The environment must give the observation and action sizes we rely on."""

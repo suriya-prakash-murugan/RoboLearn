@@ -1,9 +1,15 @@
 """Each wrapper changes exactly what it claims to, and nothing else."""
+
 import numpy as np
 
 from robolearn.envs.factory import EnvConfig, make_env
-from robolearn.evaluation.wrappers import (ActionDelay, DampingScale, GoalRange,
-                                           ObservationNoise, true_distance)
+from robolearn.evaluation.wrappers import (
+    ActionDelay,
+    DampingScale,
+    GoalRange,
+    ObservationNoise,
+    true_distance,
+)
 
 
 def test_noise_changes_seen_position_but_not_goal_or_truth() -> None:
@@ -13,14 +19,15 @@ def test_noise_changes_seen_position_but_not_goal_or_truth() -> None:
     assert not np.allclose(obs_clean["achieved_goal"], obs_noisy["achieved_goal"])
     np.testing.assert_allclose(obs_clean["desired_goal"], obs_noisy["desired_goal"])
     assert abs(true_distance(clean) - true_distance(noisy)) < 1e-9
-    clean.close(); noisy.close()
+    clean.close()
+    noisy.close()
 
 
 def test_delay_applies_zero_action_first() -> None:
     push = np.array([1, 0, 0, 0], dtype=np.float32)
     zero = np.zeros(4, dtype=np.float32)
 
-    reference = make_env(EnvConfig())                      # no delay, given a zero action
+    reference = make_env(EnvConfig())  # no delay, given a zero action
     reference.reset(seed=0)
     reference.step(zero)
 
@@ -29,8 +36,9 @@ def test_delay_applies_zero_action_first() -> None:
     delayed.step(push)
 
     # step 1: the push is still queued, so the delayed env behaves exactly like a zero action
-    np.testing.assert_allclose(delayed.unwrapped.data.mocap_pos[0],
-                               reference.unwrapped.data.mocap_pos[0], atol=1e-9)
+    np.testing.assert_allclose(
+        delayed.unwrapped.data.mocap_pos[0], reference.unwrapped.data.mocap_pos[0], atol=1e-9
+    )
 
     # step 2: the push finally arrives (5 cm further in +x than the reference)
     delayed.step(zero)

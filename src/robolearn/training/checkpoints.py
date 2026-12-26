@@ -1,4 +1,5 @@
 """Save training progress periodically, and find a valid checkpoint to resume from."""
+
 import logging
 import zipfile
 from pathlib import Path
@@ -9,8 +10,9 @@ from stable_baselines3.common.off_policy_algorithm import OffPolicyAlgorithm
 
 logger = logging.getLogger(__name__)
 
-REQUIRED_ZIP_MEMBERS = {"data", "policy.pth"}   # files SB3 always puts inside a saved model
-RUN_ID_FILE = "mlflow_run_id.txt"   # links a checkpoint folder to its MLflow run
+REQUIRED_ZIP_MEMBERS = {"data", "policy.pth"}  # files SB3 always puts inside a saved model
+RUN_ID_FILE = "mlflow_run_id.txt"  # links a checkpoint folder to its MLflow run
+
 
 class CheckpointError(Exception):
     """A checkpoint is missing, unreadable or incomplete."""
@@ -26,7 +28,7 @@ class CheckpointManager:
         self.directory.mkdir(parents=True, exist_ok=True)
 
     def save(self, model: BaseAlgorithm, step: int) -> Path:
-        path = self.directory / f"step_{step:09d}.zip"     # zero-padded: sorts correctly
+        path = self.directory / f"step_{step:09d}.zip"  # zero-padded: sorts correctly
         model.save(path)
         if self.save_replay_buffer and isinstance(model, OffPolicyAlgorithm):
             model.save_replay_buffer(self.replay_path(path))
@@ -65,7 +67,7 @@ class CheckpointManager:
         return model_path.with_name(model_path.stem + "_replay.pkl")
 
     def _prune(self) -> None:
-        for old in self.checkpoints()[:-self.keep_last]:
+        for old in self.checkpoints()[: -self.keep_last]:
             old.unlink()
             self.replay_path(old).unlink(missing_ok=True)
 
@@ -77,10 +79,10 @@ class PeriodicCheckpoint(BaseCallback):
         super().__init__()
         self.manager = manager
         self.every_steps = every_steps
-        self._last_saved = start_step      # when resuming, count from the checkpoint's step
+        self._last_saved = start_step  # when resuming, count from the checkpoint's step
 
     def _on_step(self) -> bool:
         if self.num_timesteps - self._last_saved >= self.every_steps:
             self.manager.save(self.model, self.num_timesteps)
             self._last_saved = self.num_timesteps
-        return True   # True = keep training; False would stop training
+        return True  # True = keep training; False would stop training

@@ -1,6 +1,7 @@
 """Safety supervisor: every action passes through here before it reaches the robot."""
+
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 
 import numpy as np
 from pydantic import Field
@@ -9,14 +10,18 @@ from robolearn.training.config import StrictModel
 
 
 class SafetyConfig(StrictModel):
-    max_action_delta: float = Field(default=0.5, gt=0, le=2)        # max change per axis per step
-    workspace_min: tuple[float, float, float] = (1.05, 0.40, 0.35)  # metres; illustrative cell limits
+    max_action_delta: float = Field(default=0.5, gt=0, le=2)  # max change per axis per step
+    workspace_min: tuple[float, float, float] = (
+        1.05,
+        0.40,
+        0.35,
+    )  # metres; illustrative cell limits
     workspace_max: tuple[float, float, float] = (1.65, 1.10, 0.95)
     inference_timeout_ms: float = Field(default=20.0, gt=0)
     max_consecutive_faults: int = Field(default=5, ge=1)
 
 
-class SupervisorState(str, Enum):
+class SupervisorState(StrEnum):
     RUNNING = "running"
     DEGRADED = "degraded"
     SAFE_STOP = "safe_stop"
@@ -45,8 +50,11 @@ class SafetySupervisor:
 
     def record_fault(self) -> None:
         self._faults += 1
-        self.state = (SupervisorState.SAFE_STOP if self._faults >= self.config.max_consecutive_faults
-                      else SupervisorState.DEGRADED)
+        self.state = (
+            SupervisorState.SAFE_STOP
+            if self._faults >= self.config.max_consecutive_faults
+            else SupervisorState.DEGRADED
+        )
 
     def record_ok(self) -> None:
         if self.state is not SupervisorState.SAFE_STOP:
@@ -69,7 +77,9 @@ class SafetySupervisor:
         if not np.allclose(change, limited):
             a[:3] = self._previous[:3] + limited
             interventions.append("rate_limit")
-        outward = ((gripper_position <= self.lo) & (a[:3] < 0)) | ((gripper_position >= self.hi) & (a[:3] > 0))
+        outward = ((gripper_position <= self.lo) & (a[:3] < 0)) | (
+            (gripper_position >= self.hi) & (a[:3] > 0)
+        )
         if np.any(outward):
             a[:3][outward] = 0.0
             interventions.append("workspace")

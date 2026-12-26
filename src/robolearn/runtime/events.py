@@ -1,4 +1,5 @@
 """Structured event log: one JSON line per thing that happened, easy for machines to search."""
+
 import json
 import time
 from collections import Counter
