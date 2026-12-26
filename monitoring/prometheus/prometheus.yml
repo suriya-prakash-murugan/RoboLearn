@@ -1,0 +1,13 @@
+global:
+  scrape_interval: 5s        # how often to GET /metrics
+  evaluation_interval: 5s    # how often to check alert rules (Step 7)
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: robolearn
+    static_configs:
+      - targets: ["host.docker.internal:8000"]
+        labels:
+          robot: sim-fetch-01  # on a fleet: one target per robot, each with its own name

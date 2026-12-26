@@ -1,0 +1,65 @@
+groups:
+  - name: robolearn
+    rules:
+      - alert: RobotProcessDown
+        expr: up{job="robolearn"} == 0
+        for: 15s
+        labels: {severity: critical}
+        annotations:
+          summary: "Runtime on {{ $labels.robot }} is unreachable (crashed or stopped)"
+
+      - alert: RobotSafeStop
+        expr: robolearn_supervisor_state == 2
+        labels: {severity: critical}
+        annotations:
+          summary: "Supervisor entered SAFE_STOP on {{ $labels.robot }}"
+
+      - alert: RobotDisconnected
+        expr: robolearn_robot_connected == 0
+        labels: {severity: critical}
+        annotations:
+          summary: "Robot link lost on {{ $labels.robot }}"
+
+      - alert: ControlLoopStalled
+        expr: up{job="robolearn"} == 1 and (time() - robolearn_last_tick_timestamp_seconds) > 1
+        for: 10s
+        labels: {severity: critical}
+        annotations:
+          summary: "Process alive but no control tick for >1 s (frozen loop)"
+
+      - alert: DeadlineMisses
+        expr: increase(robolearn_deadline_misses_total[1m]) > 0
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $value | humanize }} deadline misses in the last minute"
+
+      - alert: RuntimeFaults
+        expr: sum(increase(robolearn_events_total{event=~"observation_invalid|action_invalid|inference_timeout"}[1m])) > 0
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $value | humanize }} invalid inputs/outputs or timeouts in the last minute"
+
+      - alert: InferenceLatencyHigh
+        expr: histogram_quantile(0.99, sum by (le) (rate(robolearn_inference_latency_ms_bucket[1m]))) > 10
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "p99 inference {{ $value | humanize }} ms (budget 20 ms)"
+
+      - alert: InterventionRateHigh
+        expr: |
+          sum(rate(robolearn_events_total{event="safety_intervention"}[5m]))
+            / sum(rate(robolearn_events_total{event="episode_end"}[5m])) > 5
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $value | humanize }} safety interventions per episode (baseline ~3): possible drift"
+
+      - alert: SuccessRateLow
+        expr: |
+          sum(rate(robolearn_episodes_total{result="success"}[10m]))
+            / sum(rate(robolearn_episodes_total[10m])) < 0.9
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Success rate {{ $value | humanizePercentage }} over 10 min"

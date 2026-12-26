@@ -1,5 +1,6 @@
 """Build the runtime from config: load the champion (or fall back), wire everything, run."""
 from pathlib import Path
+import time
 
 from pydantic import Field
 
@@ -16,6 +17,7 @@ from robolearn.runtime.loop import ControlLoop, RuntimeSummary
 from robolearn.runtime.supervisor import SafetyConfig, SafetySupervisor
 from robolearn.runtime.telemetry import Telemetry
 from robolearn.training.config import StrictModel
+from robolearn.runtime.prometheus_telemetry import PrometheusTelemetry
 
 
 class RuntimeConfig(StrictModel):
@@ -30,6 +32,8 @@ class RuntimeConfig(StrictModel):
     safety: SafetyConfig = Field(default_factory=SafetyConfig)
     faults: FaultConfig = Field(default_factory=FaultConfig)
     event_log: Path | None = Path("logs/runtime_events.jsonl")
+    metrics_port: int | None = None             # None = metrics off (null Telemetry)
+    linger_s: float = Field(0.0, ge=0)          # keep /metrics up after the loop ends
 
 
 def resolve_spec(config: RuntimeConfig) -> str:
@@ -40,7 +44,14 @@ def resolve_spec(config: RuntimeConfig) -> str:
 
 
 def run_runtime(config: RuntimeConfig, telemetry: Telemetry | None = None) -> RuntimeSummary:
-    telemetry = telemetry or Telemetry()
+    if telemetry is None:
+        if config.metrics_port is not None:
+            prom = PrometheusTelemetry()
+            prom.serve(config.metrics_port)
+            telemetry = prom
+        else:
+            telemetry = Telemetry()
+
     events = EventLog(config.event_log)
     fallback = load_policy(config.fallback)
     try:
@@ -67,4 +78,8 @@ def run_runtime(config: RuntimeConfig, telemetry: Telemetry | None = None) -> Ru
         events.close()
     summary.model = spec
     summary.events = events.counts
+
+    if config.linger_s:
+        time.sleep(config.linger_s)   # let Prometheus scrape the final state (e.g. safe_stop)
+
     return summary

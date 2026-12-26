@@ -15,3 +15,5 @@ safety:
   inference_timeout_ms: 20
   max_consecutive_faults: 5
 event_log: logs/runtime_events.jsonl
+metrics_port: 8000
+linger_s: 30

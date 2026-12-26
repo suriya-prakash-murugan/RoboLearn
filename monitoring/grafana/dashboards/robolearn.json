@@ -1,0 +1,86 @@
+{
+  "uid": "robolearn-runtime",
+  "title": "RoboLearn Runtime",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": {"from": "now-15m", "to": "now"},
+  "panels": [
+    {"id": 1, "type": "stat", "title": "Robot process", "gridPos": {"x": 0, "y": 0, "w": 4, "h": 4},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"refId": "A", "expr": "up{job=\"robolearn\"}"}],
+     "options": {"colorMode": "background", "reduceOptions": {"calcs": ["lastNotNull"]}},
+     "fieldConfig": {"defaults": {"mappings": [{"type": "value", "options": {
+       "0": {"text": "DOWN", "color": "red"}, "1": {"text": "UP", "color": "green"}}}]}, "overrides": []}},
+
+    {"id": 2, "type": "stat", "title": "Supervisor state", "gridPos": {"x": 4, "y": 0, "w": 4, "h": 4},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"refId": "A", "expr": "robolearn_supervisor_state", "instant": true}],
+     "options": {"colorMode": "background", "reduceOptions": {"calcs": ["lastNotNull"]}},
+     "fieldConfig": {"defaults": {"mappings": [{"type": "value", "options": {
+       "0": {"text": "RUNNING", "color": "green"}, "1": {"text": "DEGRADED", "color": "orange"},
+       "2": {"text": "SAFE STOP", "color": "red"}}}]}, "overrides": []}},
+
+    {"id": 3, "type": "stat", "title": "Active model", "gridPos": {"x": 8, "y": 0, "w": 4, "h": 4},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"refId": "A", "expr": "robolearn_model_info", "legendFormat": "{{kind}}: {{name}}", "instant": true}],
+     "options": {"textMode": "name", "reduceOptions": {"calcs": ["lastNotNull"]}, "text": {"valueSize": 18}},
+     "fieldConfig": {"defaults": {}, "overrides": []}},
+
+    {"id": 4, "type": "stat", "title": "Success rate (5m)", "gridPos": {"x": 12, "y": 0, "w": 4, "h": 4},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"refId": "A", "expr": "sum(rate(robolearn_episodes_total{result=\"success\"}[5m])) / sum(rate(robolearn_episodes_total[5m]))"}],
+     "options": {"colorMode": "background", "reduceOptions": {"calcs": ["lastNotNull"]}},
+     "fieldConfig": {"defaults": {"unit": "percentunit", "decimals": 1, "thresholds": {"mode": "absolute", "steps": [
+       {"color": "red", "value": null}, {"color": "orange", "value": 0.9}, {"color": "green", "value": 0.95}]}}, "overrides": []}},
+
+    {"id": 5, "type": "stat", "title": "Deadline misses (1h)", "gridPos": {"x": 16, "y": 0, "w": 4, "h": 4},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"refId": "A", "expr": "increase(robolearn_deadline_misses_total[1h])"}],
+     "options": {"colorMode": "background", "reduceOptions": {"calcs": ["lastNotNull"]}},
+     "fieldConfig": {"defaults": {"decimals": 0, "thresholds": {"mode": "absolute", "steps": [
+       {"color": "green", "value": null}, {"color": "orange", "value": 1}, {"color": "red", "value": 10}]}}, "overrides": []}},
+
+    {"id": 6, "type": "stat", "title": "Interventions per episode (5m)", "gridPos": {"x": 20, "y": 0, "w": 4, "h": 4},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"refId": "A", "expr": "sum(rate(robolearn_events_total{event=\"safety_intervention\"}[5m])) / sum(rate(robolearn_events_total{event=\"episode_end\"}[5m]))"}],
+     "options": {"reduceOptions": {"calcs": ["lastNotNull"]}},
+     "fieldConfig": {"defaults": {"decimals": 1}, "overrides": []}},
+
+    {"id": 7, "type": "timeseries", "title": "Inference latency (ms)", "gridPos": {"x": 0, "y": 4, "w": 12, "h": 8},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [
+       {"refId": "A", "expr": "histogram_quantile(0.50, sum by (le) (rate(robolearn_inference_latency_ms_bucket[1m])))", "legendFormat": "p50"},
+       {"refId": "B", "expr": "histogram_quantile(0.95, sum by (le) (rate(robolearn_inference_latency_ms_bucket[1m])))", "legendFormat": "p95"},
+       {"refId": "C", "expr": "histogram_quantile(0.99, sum by (le) (rate(robolearn_inference_latency_ms_bucket[1m])))", "legendFormat": "p99"}],
+     "fieldConfig": {"defaults": {"unit": "ms", "custom": {"thresholdsStyle": {"mode": "line"}},
+       "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 20}]}}, "overrides": []}},
+
+    {"id": 8, "type": "timeseries", "title": "Control loop frequency", "gridPos": {"x": 12, "y": 4, "w": 12, "h": 8},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"refId": "A", "expr": "sum(rate(robolearn_loop_period_seconds_count[1m]))", "legendFormat": "loop Hz"}],
+     "fieldConfig": {"defaults": {"unit": "hertz"}, "overrides": []}},
+
+    {"id": 9, "type": "timeseries", "title": "Safety and fault events (per minute)", "gridPos": {"x": 0, "y": 12, "w": 12, "h": 8},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"refId": "A", "expr": "sum by (event) (rate(robolearn_events_total{event!=\"episode_end\"}[1m])) * 60", "legendFormat": "{{event}}"}],
+     "fieldConfig": {"defaults": {}, "overrides": []}},
+
+    {"id": 10, "type": "timeseries", "title": "Final distance to goal (cm)", "gridPos": {"x": 12, "y": 12, "w": 12, "h": 8},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [
+       {"refId": "A", "expr": "histogram_quantile(0.50, sum by (le) (rate(robolearn_episode_final_distance_cm_bucket[5m])))", "legendFormat": "p50"},
+       {"refId": "B", "expr": "histogram_quantile(0.95, sum by (le) (rate(robolearn_episode_final_distance_cm_bucket[5m])))", "legendFormat": "p95"}],
+     "fieldConfig": {"defaults": {"custom": {"thresholdsStyle": {"mode": "line"}},
+       "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 5}]}}, "overrides": []}},
+
+    {"id": 11, "type": "timeseries", "title": "Process CPU", "gridPos": {"x": 0, "y": 20, "w": 12, "h": 7},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"refId": "A", "expr": "rate(process_cpu_seconds_total{job=\"robolearn\"}[1m]) * 100", "legendFormat": "CPU %"}],
+     "fieldConfig": {"defaults": {"unit": "percent"}, "overrides": []}},
+
+    {"id": 12, "type": "timeseries", "title": "Process memory", "gridPos": {"x": 12, "y": 20, "w": 12, "h": 7},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"refId": "A", "expr": "process_resident_memory_bytes{job=\"robolearn\"}", "legendFormat": "RSS"}],
+     "fieldConfig": {"defaults": {"unit": "bytes", "min": 0}, "overrides": []}}
+  ]
+}

@@ -74,6 +74,7 @@ class ControlLoop:
                     self._event("robot_disconnected", error=str(error))
                     self.supervisor.force_safe_stop()
                     summary.final_state = self.supervisor.state.value
+                    self.telemetry.state(self.supervisor.state.value)
                     return summary
                 summary.steps += 1
                 elapsed = time.perf_counter() - tick

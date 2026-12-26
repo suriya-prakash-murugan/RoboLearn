@@ -5,3 +5,5 @@ faults:
   slow_inference_at: [40]
   slow_inference_ms: 60
   disconnect_at: 230
+metrics_port: 8000
+linger_s: 30
