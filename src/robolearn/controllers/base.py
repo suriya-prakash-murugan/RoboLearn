@@ -17,5 +17,5 @@ class Policy(ABC):
     def predict(self, obs: Observation) -> np.ndarray:
         """Return an action: a float32 array of shape (4,), values in [-1, 1]."""
 
-    def reset(self) -> None: # noqa: B027  (optional hook: default is a no-op)
+    def reset(self) -> None:  # noqa: B027  (optional hook: default is a no-op)
         """Called at the start of every episode. Most policies need nothing here."""

@@ -26,7 +26,7 @@ class RobotInterface(ABC):
     @abstractmethod
     def gripper_position(self) -> np.ndarray: ...
 
-    def close(self) -> None: # noqa: B027  (optional hook: default is a no-op)
+    def close(self) -> None:  # noqa: B027  (optional hook: default is a no-op)
         pass
 
 
@@ -47,7 +47,9 @@ class SimFetchRobot(RobotInterface):
         )
 
     def gripper_position(self) -> np.ndarray:
-        return np.asarray(fetch_internals(self._env).data.site("robot0:grip").xpos.copy(), dtype=np.float64)
+        return np.asarray(
+            fetch_internals(self._env).data.site("robot0:grip").xpos.copy(), dtype=np.float64
+        )
 
     def close(self) -> None:
         self._env.close()

@@ -15,7 +15,9 @@ class ObservationNoise(gym.ObservationWrapper):
         self.std_m = std_m
         self._rng = np.random.default_rng(0)
 
-    def reset(self, *, seed: int | None = None, options: dict | None = None) -> tuple[Any, dict[str, Any]]:
+    def reset(
+        self, *, seed: int | None = None, options: dict | None = None
+    ) -> tuple[Any, dict[str, Any]]:
         if seed is not None:
             self._rng = np.random.default_rng(seed + 10_000)  # noise repeatable per episode
         return super().reset(seed=seed, options=options)
@@ -75,6 +77,7 @@ def true_distance(env: gym.Env) -> float:
     """Distance between the REAL gripper position and the goal, ignoring any sensor noise."""
     u = fetch_internals(env)
     return float(np.linalg.norm(u.data.site("robot0:grip").xpos - u.goal))
+
 
 def fetch_internals(env: gym.Env) -> Any:
     """The underlying MuJoCo Fetch env. gymnasium-robotics has no type hints,

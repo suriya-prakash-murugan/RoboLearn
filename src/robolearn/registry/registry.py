@@ -91,7 +91,9 @@ class ModelRegistry:
         if champion is None:
             raise RegistryError("no champion model; promote one first")
         if champion.run_id is None:
-            raise RegistryError(f"champion v{champion.version} has no source run; cannot download it")
+            raise RegistryError(
+                f"champion v{champion.version} has no source run; cannot download it"
+            )
         return f"{champion.tags['algo']}:{download_model(champion.run_id, self.tracking_uri)}"
 
     def status(self) -> list[dict[str, str]]:

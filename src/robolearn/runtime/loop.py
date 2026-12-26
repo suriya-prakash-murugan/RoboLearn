@@ -75,7 +75,7 @@ class ControlLoop:
             self.supervisor.reset()
             self.policy.reset()
             self.fallback.reset()
-            obs, done= self.robot.reset(seed + episode), False
+            obs, done = self.robot.reset(seed + episode), False
             info: dict[str, Any] = {}
             started = time.perf_counter()
             while not done:
