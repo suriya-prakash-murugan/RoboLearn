@@ -55,24 +55,35 @@ Training a robot policy that succeeds in simulation is the easy part. Deploying 
 ## Architecture
 
 ```mermaid
-flowchart LR
-    subgraph Train
-        C[YAML configs<br/>validated] --> T[train<br/>PPO · SAC · SAC+HER]
-        T --> M[(MLflow<br/>runs + lineage)]
-    end
-    M --> E[evaluate<br/>7 sim-to-real scenarios]
-    E --> G{gate<br/>robustness · latency ·<br/>clean git · no regression}
-    G -- pass --> R[(registry<br/>challenger)]
-    R -- promote / rollback --> CH[champion]
-    CH --> S[serve<br/>25 Hz control loop]
-    S --> SV[safety supervisor]
-    SV --> RB[robot interface<br/>MuJoCo Fetch]
-    S --> P[/metrics/] --> PR[Prometheus<br/>9 alerts] --> GF[Grafana]
+flowchart TB
+    C["YAML configs<br/>validated with Pydantic"]:::train
+    T["robolearn train<br/>PPO · SAC · SAC+HER"]:::train
+    M[("MLflow<br/>runs + git lineage")]:::train
+    E["robolearn evaluate<br/>7 sim-to-real scenarios"]:::eval
+    G{"robolearn gate<br/>robustness · latency ·<br/>clean git · no regression"}:::gate
+    R[("Model registry<br/>challenger")]:::gate
+    CH["Champion"]:::gate
+    S["robolearn serve<br/>25 Hz control loop"]:::run
+    SV["Safety supervisor"]:::run
+    RB["Robot interface<br/>MuJoCo Fetch"]:::run
+    P[/"metrics :8000"/]:::obs
+    PR["Prometheus<br/>9 alert rules"]:::obs
+    GF["Grafana"]:::obs
+ 
+    C --> T --> M --> E --> G
+    G -- pass --> R
+    R -- "promote / rollback" --> CH
+    CH --> S --> SV --> RB
+    S --> P --> PR --> GF
+ 
+    classDef train fill:#EEEDFE,stroke:#534AB7,color:#26215C
+    classDef eval fill:#FAEEDA,stroke:#854F0B,color:#412402
+    classDef gate fill:#FAECE7,stroke:#993C1D,color:#4A1B0C
+    classDef run fill:#E1F5EE,stroke:#0F6E56,color:#04342C
+    classDef obs fill:#FBEAF0,stroke:#993556,color:#4B1528
 ```
-
-The robot sits behind a `RobotInterface`, so the same loop, supervisor and monitoring can drive a different simulator or real hardware by adding one adapter.
-
----
+ 
+Every stage runs in CI (GitHub Actions) and the runtime ships as a Docker image. The robot sits behind a `RobotInterface`, so the same loop, supervisor and monitoring can drive a different simulator or real hardware by adding one adapter.
 
 ## Results
 
