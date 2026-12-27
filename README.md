@@ -1,6 +1,6 @@
 <div align="center">
 
-# Sim2Ship
+# RoboLearn
 
 ### A Production-Oriented Reinforcement Learning Platform for Robotic Manipulation
 
