@@ -29,6 +29,18 @@ services:
     depends_on:
       - prometheus
     restart: unless-stopped
+  
+  robolearn:
+    build:
+      context: ..               # project root (where the Dockerfile is)
+      dockerfile: Dockerfile
+    image: robolearn:local
+    container_name: robolearn-runtime
+    volumes:
+      - ../deploy:/models:ro     # the pinned model, read-only
+    ports:
+      - "8000:8000"
+    profiles: ["runtime"]        # only starts when asked for
 
 volumes:
   prometheus-data:
